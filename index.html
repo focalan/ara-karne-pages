@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Toplu ara karneleri, verileri sunucuya göndermeden, sınıf klasörlerine ve öğrenci PDF'lerine ayırın.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#133746">
+  <title>Ara Karne Ayırıcı</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./assets/style.css">
+  <script defer src="./vendor/pdf-lib.min.js"></script>
+  <script defer src="./vendor/jszip.min.js"></script>
+  <script defer src="./src/bootstrap.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">İçeriğe geç</a>
+  <header class="site-header wrap">
+    <a class="brand" href="./" aria-label="Ara Karne Ayırıcı ana sayfa">
+      <img src="./assets/icon.svg" width="38" height="42" alt="">
+      <span>Ara Karne <strong>Ayırıcı</strong></span>
+    </a>
+    <a class="github-link" href="https://github.com/focalan/ara-karne-ayirici-web" target="_blank" rel="noopener noreferrer">GitHub’da katkı sağla <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="wrap" id="workspace" aria-busy="false">
+    <section class="hero" aria-labelledby="title">
+      <span class="eyebrow"><span class="dot"></span> GITHUB PAGES SÜRÜMÜ</span>
+      <h1 id="title">Bir sınıf dosyası.<br><span>Her öğrenciye ayrı karne.</span></h1>
+      <p>Toplu ara karne PDF’sini seçin. Her öğrencinin bütün sayfaları birlikte kalsın,<br class="desktop-break"> sınıf klasörleri ve öğrenci adları otomatik hazırlansın.</p>
+    </section>
+    <noscript><p class="error">Bu uygulama için tarayıcınızda JavaScript etkin olmalıdır.</p></noscript>
+    <p id="error" class="error" role="alert" tabindex="-1" hidden></p>
+    <div class="workspace-grid">
+      <section class="card upload-card" aria-labelledby="upload-title">
+        <div class="section-top"><span class="step">01</span><h2 id="upload-title">Toplu PDF’yi seçin</h2></div>
+        <div id="dropzone" class="dropzone" aria-disabled="false">
+          <span class="upload-symbol" aria-hidden="true">↑</span>
+          <div id="drop-hint"><h3>Dosyanızı buraya bırakın</h3><p>veya bilgisayarınızdan bir PDF seçin</p></div>
+          <div id="file-meta" class="file-meta" hidden><strong id="file-name"></strong><span id="file-size"></span></div>
+          <input type="file" id="file" class="visually-hidden" accept="application/pdf,.pdf" aria-label="Toplu ara karne PDF dosyası">
+          <button class="button secondary" id="choose" type="button">PDF seç</button>
+          <span class="file-limit">PDF · En fazla 25 MB / 1000 sayfa</span>
+        </div>
+        <div class="upload-actions"><button class="button text-button" id="demo" type="button">Örnekle dene</button><button class="button text-button muted" id="reset" type="button">Yeni işlem</button></div>
+        <p id="demo-notice" class="notice" hidden>Örnek dosya: 3 öğrenci, 2 sınıf, 6 sayfa. Bilgiler tamamen kurgusaldır.</p>
+        <button class="button primary full" id="analyze" type="button" disabled>Öğrencileri listele <span aria-hidden="true">→</span></button>
+      </section>
+      <aside class="guide-card" aria-label="Kullanım adımları">
+        <span class="eyebrow">ÜÇ ADIMDA HAZIR</span><h2>Dosyadan klasöre,<br>birkaç adımda.</h2>
+        <ol class="guide-list"><li><span>1</span><div><strong>PDF’yi seçin</strong><p>Sınıfın toplu ara karne dosyasını ekleyin.</p></div></li><li><span>2</span><div><strong>Listeyi kontrol edin</strong><p>Öğrenci adları ve sayfa sayılarını inceleyin.</p></div></li><li><span>3</span><div><strong>ZIP’i indirin</strong><p>Hazır dosyaları klasöre çıkartın.</p></div></li></ol>
+        <div class="folder-example"><span class="folder-icon" aria-hidden="true">▱</span><div><strong>12-B</strong><span>Ad Soyad.pdf</span></div></div>
+      </aside>
+    </div>
+    <div class="privacy"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><path d="M12 3 4.5 6v5.5c0 4.2 3 7.4 7.5 9.5 4.5-2.1 7.5-5.3 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.7"/></svg><p><strong>Dosyanız tarayıcınızda kalır.</strong> PDF içeriği bir sunucuya veya GitHub’a gönderilmez.</p></div>
+    <div id="progress-box" class="progress-box" role="status" aria-live="polite" hidden><p id="progress-text">Hazırlanıyor…</p><progress id="progress" max="100" value="0">%0</progress></div>
+    <section id="results" class="results" aria-labelledby="results-title" hidden>
+      <div class="section-top"><span class="step">02</span><h2 id="results-title">Öğrenci listesini kontrol edin</h2></div>
+      <div class="metrics"><div><span>Öğrenci</span><strong id="student-count">0</strong></div><div><span>Toplam sayfa</span><strong id="page-count">0</strong></div><div><span>Sınıf</span><strong id="class-count">0</strong></div></div>
+      <p class="class-list" id="class-list"></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Öğrenci listesi"><table><thead><tr><th scope="col">#</th><th scope="col">Öğrenci adı ve soyadı</th><th scope="col">Sınıf</th><th scope="col">Okul no</th><th scope="col">Sayfa</th><th scope="col">Kaynak sayfalar</th></tr></thead><tbody id="students"></tbody></table></div>
+      <section class="card download-card" aria-labelledby="download-title"><div><div class="section-top"><span class="step">03</span><h2 id="download-title">Öğrenci PDF’lerini hazırlayın</h2></div><p>Her sınıf için bir klasör, her öğrenci için tek bir PDF.</p></div><button id="build" class="button primary" type="button" disabled>PDF’leri ayır ve ZIP hazırla</button>
+        <div id="download-result" class="download-result" hidden><p id="download-summary" role="status"></p><a class="button primary" id="download" download>ZIP’i indir <span aria-hidden="true">↓</span></a></div>
+      </section>
+      <p class="small-note">Türkçe karakterler korunur. Aynı adlı öğrenciler için dosya adına (2), (3) eklenir.</p>
+    </section>
+    <details class="help"><summary>Hangi karne dosyaları destekleniyor?</summary><p>Her sayfanın altında <strong>Ad Soyad · No 123 · 12-B · Ara karne</strong> ve <strong>Sayfa 1 / 5</strong> bilgisi bulunmalıdır. Öğrencinin sayfaları eksiksiz ve sıralı olmalıdır. Eksik veya karışmış sayfada işlem durur. Şifreli PDF’ler ve metin içermeyen taramalar doğrudan desteklenmez.</p></details>
+  </main>
+  <footer class="wrap site-footer"><span>Ara Karne Ayırıcı · 2.0</span><span>Tarayıcıda çalışır. Kurulum gerektirmez.</span></footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "ara-karne-ayirici-pages",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "GitHub Pages üzerinde çalışan, PDF dosyalarını tarayıcıda öğrencilere ayıran uygulama.",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "test": "node --test tests-js/*.test.mjs",
+    "test:sample": "node tests-js/verify-sample.mjs",
+    "check": "node scripts/check-static.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "jszip": "3.10.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
